@@ -425,22 +425,68 @@ pre code {
 /* ==========================================================================
    Tables
    ========================================================================== */
-.post-content table {
+/* Markdown tables come out of layouts/_default/_markup/render-table.html as
+   div.table-wrap > table.data-table. The class makes these rules outrank PaperMod's. */
+.post-content .table-wrap {
+  overflow-x: auto;
+  margin: 2rem 0;
+  border: 1px solid #D4D4D8;
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+
+.post-content .table-wrap table.data-table {
+  display: table;
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
-  margin: 1.5rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
-.post-content th,
-.post-content td {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--border);
+.post-content .table-wrap table.data-table th,
+.post-content .table-wrap table.data-table td {
+  min-width: 0;
+  padding: 0.7rem 1rem;
+  border: none;
+  border-bottom: 1px solid #E4E4E7;
   text-align: left;
+  vertical-align: top;
 }
 
-.post-content th {
+.post-content .table-wrap table.data-table th {
   background: var(--code-bg);
+  border-bottom: 1px solid #D4D4D8;
+  color: var(--secondary-text);
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.post-content .table-wrap table.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* The first column is the row's name: keep it on one line and give it weight. */
+.post-content .table-wrap table.data-table td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Code in tables (env vars, values): readable size, normal weight, never split mid-name.
+   A cell with a long name widens its column; the wrapper scrolls on narrow screens. */
+.post-content .table-wrap table.data-table code {
+  font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.post-content .table-wrap table.data-table td:first-child:has(code) {
+  white-space: normal;
 }
 
 /* ==========================================================================
