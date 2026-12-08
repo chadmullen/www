@@ -56,7 +56,7 @@ flowchart TB
 
     UCG[UniFi Cloud Gateway Fiber<br/>routing, firewall, DHCP, VPN]
 
-    PRO[USW Pro Max<br/>core switch]
+    PRO[USW Pro Max 16 PoE<br/>core switch]
 
     subgraph LAB[Homelab]
         U1[ubuntu-1<br/>Pi 5]
@@ -68,16 +68,18 @@ flowchart TB
     DMZ1[dmz-1<br/>Pi 4, DMZ]
 
     subgraph EDGE[Around the house]
-        FLEX[USW Flex switches<br/>office, basement]
+        CLOSET[USW-8<br/>closet]
+        FLEX[USW Flex 2.5G]
+        MINI[USW Flex Mini]
         TV[USW-8<br/>TV cabinet]
     end
 
     subgraph WIFI[Access points]
-        AP1[U6 Enterprise]
-        AP2[U6 Pro]
-        AP3[U6 LR]
-        AP4[U7 Outdoor]
-        AP5[U6 In-Wall]
+        ENT[U6 Enterprise]
+        OUT[U7 Outdoor]
+        PROAP[U6 Pro]
+        LR[U6 LR]
+        IW[U6 In-Wall]
     end
 
     BAM -->|10 GbE| UCG
@@ -85,17 +87,20 @@ flowchart TB
     UCG -->|10 GbE SFP+| PRO
     PRO --> U1 & U2 & U3 & DNS1
     PRO --> DMZ1
-    PRO --> FLEX & TV
-    PRO --> AP1 & AP2 & AP3 & AP4 & AP5
+    PRO --> CLOSET --> FLEX --> MINI
+    PRO --> TV
+    PRO -->|2.5 GbE PoE| ENT & OUT
+    PRO -->|1 GbE PoE| PROAP & LR
+    PROAP -.->|wireless mesh| IW
 ```
 
 BAM fiber is the primary connection and T-Mobile 5G is the backup. This is where the UCG Fiber is incredible. When it needs to fail over, it does it on its own and drops a single ping. One. Video calls stay up, streams keep playing, and nobody in the house notices.
 
 A UniFi Cloud Gateway Fiber does routing, the zone-based firewall, DHCP for every network, and the WireGuard VPN for when I'm away. It uplinks to the core switch over 10 GbE.
 
-A USW Pro Max is the core, with small Flex switches in the office and basement and an 8-port at the TV cabinet. Every Pi plugs straight into the core switch, so DNS never depends on a desk switch.
+A USW Pro Max 16 PoE is the core, and it powers the access points too. An 8-port in the closet feeds a couple of small Flex switches, and another 8-port sits in the TV cabinet. Every Pi plugs straight into the core switch, so DNS never depends on a desk switch.
 
-For Wi-Fi, a handful of UniFi access points (U6 Enterprise, U6 Pro, U6 LR, a U6 In-Wall and a U7 Outdoor), all managed from the same controller. The LR and the Outdoor are the ones I'd recommend to anyone. Between the two of them I still get over 100 Mbps almost a block from the house, standing outside chatting with the neighbors.
+For Wi-Fi, a handful of UniFi access points (U6 Enterprise, U6 Pro, U6 LR, a U6 In-Wall and a U7 Outdoor), all managed from the same controller. The Enterprise and the Outdoor get 2.5 GbE uplinks, and the In-Wall meshes wirelessly off the U6 Pro where there's no cable run. The LR and the Outdoor are the ones I'd recommend to anyone. Between the two of them I still get over 100 Mbps almost a block from the house, standing outside chatting with the neighbors.
 
 ## The networks
 
@@ -144,7 +149,7 @@ It's funny because it's true. When something breaks, it's almost always DNS. And
 ```mermaid
 flowchart LR
     C([Devices]) -->|DHCP hands out dns-1 first| D[dns-1<br/>dnsdist]
-    D -->|round robin,<br/>health checked| P1[Pi-hole 1]
+    D -->|hash by name,<br/>health checked| P1[Pi-hole 1]
     D --> P2[Pi-hole 2]
     D --> P3[Pi-hole 3]
     P1 --> UB1[unbound]
@@ -155,7 +160,7 @@ flowchart LR
 ```
 
 1. DHCP hands almost every device dns-1 first, then the three Pi-holes as fallbacks.
-2. dns-1 spreads queries across the three Pi-holes and drops any that stop answering. In testing, a dead Pi-hole is out of rotation in about 15 seconds. It also passes the real device's address through, so Pi-hole still knows which device asked for what.
+2. dns-1 spreads queries across the three Pi-holes and drops any that stop answering. In testing, a dead Pi-hole is out of rotation in about 15 seconds. It sends each domain name to the same Pi-hole every time, so a name is looked up once and cached once, not three times. The first lookup of a new site takes tens of milliseconds. Every one after that comes back in 1 to 2. It also passes the real device's address through, so Pi-hole still knows which device asked for what.
 3. Each Pi-hole blocks ads and trackers, then hands the query to its own unbound.
 4. unbound validates DNSSEC and forwards upstream over TLS, so my ISP can't read the house's DNS traffic.
 
