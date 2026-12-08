@@ -2,7 +2,7 @@
 title: "Building a Static Blog on AWS: The Architecture"
 date: 2025-01-28
 draft: false
-summary: "A walkthrough of hosting a Hugo blog on S3 and CloudFront—simple, inexpensive, and fast."
+summary: "A walkthrough of hosting a Hugo blog on S3 and CloudFront: simple, inexpensive, and fast."
 tags: ["AWS", "CloudFront", "S3", "Hugo", "Architecture"]
 ---
 
@@ -17,7 +17,7 @@ For a personal blog, static site generators hit the sweet spot:
 - **Security**: No server to patch, no database to secure
 - **Simplicity**: Markdown files in a Git repo
 
-I chose [Hugo](https://gohugo.io/) for the generator—it's fast, has great themes, and the learning curve is gentle.
+I chose [Hugo](https://gohugo.io/) for the generator. It's fast, has great themes, and the learning curve is gentle.
 
 ## The Architecture
 
@@ -33,7 +33,7 @@ Here's the whole thing: how a page gets to you, and how a new post gets publishe
 
 **ACM** provides free SSL certificates. Must be provisioned in us-east-1 for CloudFront compatibility.
 
-**S3** stores the static files. The bucket is private—CloudFront accesses it through Origin Access Control (OAC), not public URLs.
+**S3** stores the static files. The bucket is private, and CloudFront accesses it through Origin Access Control (OAC), not public URLs.
 
 
 ## Cost Breakdown

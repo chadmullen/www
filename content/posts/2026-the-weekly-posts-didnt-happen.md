@@ -3,7 +3,7 @@ title: "The Weekly Posts Didn't Happen. The Building Did."
 date: 2026-11-11
 draft: false
 summary: "In January I planned weekly posts. That cadence didn't hold, but the building did. Here's what I shared this year, where my certifications stand, and what's next."
-tags: ["building in public", "career", "AI Agents", "AWS"]
+tags: ["Building in Public", "Career", "AI Agents", "AWS"]
 ---
 
 In January I wrote that 2026 would be [the year of building in public](/posts/2026-goals/). In February I [kicked off a 25-week series](/posts/week-01-kickoff/) with a post every week.
