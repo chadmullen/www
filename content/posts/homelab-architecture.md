@@ -51,7 +51,7 @@ I started on 2 Gbps. UniFi's traffic stats showed the house rarely tops 600 Mbps
 
 ```mermaid
 flowchart TB
-    BAM([BAM Broadband<br/>fiber, up to 8 Gbps symmetrical])
+    BAM([BAM Broadband<br/>1 Gbps fiber])
     TMO([T-Mobile 5G<br/>failover])
 
     UCG[UniFi Cloud Gateway Fiber<br/>routing, firewall, DHCP, VPN]
@@ -69,9 +69,9 @@ flowchart TB
 
     subgraph EDGE[Around the house]
         CLOSET[USW-8<br/>closet]
-        FLEX[USW Flex 2.5G]
-        MINI[USW Flex Mini]
-        TV[USW-8<br/>TV cabinet]
+        TV[USW-8<br/>living room TV]
+        DESK[USW Flex 2.5G<br/>desk]
+        MINI[USW Flex Mini<br/>basement TV]
     end
 
     subgraph WIFI[Access points]
@@ -87,9 +87,9 @@ flowchart TB
     UCG -->|10 GbE SFP+| PRO
     PRO --> U1 & U2 & U3 & DNS1
     PRO --> DMZ1
-    PRO --> CLOSET --> FLEX --> MINI
-    PRO --> TV
-    PRO -->|2.5 GbE PoE| ENT & OUT
+    PRO --> CLOSET & TV
+    PRO -->|PoE| MINI
+    PRO -->|2.5 GbE PoE| DESK & ENT & OUT
     PRO -->|1 GbE PoE| PROAP & LR
     PROAP -.->|wireless mesh| IW
 ```
@@ -98,7 +98,7 @@ BAM fiber is the primary connection and T-Mobile 5G is the backup. This is where
 
 A UniFi Cloud Gateway Fiber does routing, the zone-based firewall, DHCP for every network, and the WireGuard VPN for when I'm away. It uplinks to the core switch over 10 GbE.
 
-A USW Pro Max 16 PoE is the core, and it powers the access points too. An 8-port in the closet feeds a couple of small Flex switches, and another 8-port sits in the TV cabinet. Every Pi plugs straight into the core switch, so DNS never depends on a desk switch.
+A USW Pro Max 16 PoE is the core, and it powers the access points too. Everything else hangs straight off it: an 8-port in the closet, another behind the living room TV, a little Flex at my desk on a 2.5 GbE link, and a Flex Mini behind the basement TV that runs on power from the core. No switch hangs off another switch, so one unplugged box only takes out its own corner of the house. Every Pi plugs straight into the core too, so DNS never depends on a desk switch.
 
 For Wi-Fi, a handful of UniFi access points (U6 Enterprise, U6 Pro, U6 LR, a U6 In-Wall and a U7 Outdoor), all managed from the same controller. The Enterprise and the Outdoor get 2.5 GbE uplinks, and the In-Wall meshes wirelessly off the U6 Pro where there's no cable run. The LR and the Outdoor are the ones I'd recommend to anyone. Between the two of them I still get over 100 Mbps almost a block from the house, standing outside chatting with the neighbors.
 
